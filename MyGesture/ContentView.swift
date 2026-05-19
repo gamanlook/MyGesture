@@ -3,20 +3,20 @@ import AppKit
 import OpenMultitouchSupport
 import CoreGraphics
 import ApplicationServices
-import Combine // 🌟 修正：加入 Combine 以確保 ObservableObject 協議正常運作
+import Combine // 確保 ObservableObject 協議正常運作
 
 @MainActor
 class GestureManager: ObservableObject {
     let manager = OMSManager.shared
     
-    // 🌟 加一個 @Published 確保編譯器能自動合成 ObservableObject 需要的底層程式碼
+    // 加上 @Published 確保編譯器自動合成 ObservableObject 需要的實作
     @Published var isListening = false
     
     var activeTouches:[Int32: OMSTouchData] = [:]
     var startPositions:[Int32: OMSPosition] = [:]
-    var lastPositions:[Int32: OMSPosition] = [:] // 🌟 記得手指導航最終的位置
+    var lastPositions:[Int32: OMSPosition] = [:] // 記錄手指最終位置
     var maxFingersInCurrentGesture = 0
-    var gestureStartTime: Date? // 🌟 記錄手勢開始時間
+    var gestureStartTime: Date? // 記錄手勢開始時間
     
     init() {
         Task {
@@ -26,7 +26,7 @@ class GestureManager: ObservableObject {
                 }
             }
         }
-        setupWakeListener() // 啟動睡眠喚醒/解鎖的「鬧鐘」
+        setupWakeListener() // 啟動睡眠狀態與解鎖的監聽器
     }
     
     func start() {
@@ -47,15 +47,15 @@ class GestureManager: ObservableObject {
     func setupWakeListener() {
         let nc = NSWorkspace.shared.notificationCenter
         
-        // 1. 監聽電腦睡醒
+        // 1. 監聽系統喚醒
         nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
-            // 🌟 修正警告：確保在 MainActor 執行
+            // 確保在 MainActor 執行
             Task { @MainActor in
                 self.restart()
             }
         }
         
-        // 2. 監聽螢幕解鎖 (🌟 修正錯誤三：使用 DistributedNotificationCenter)
+        // 2. 監聽螢幕解鎖
         let dnc = DistributedNotificationCenter.default()
         dnc.addObserver(forName: Notification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { _ in
             Task { @MainActor in
@@ -78,7 +78,7 @@ class GestureManager: ObservableObject {
         
         if state == .starting || state == .making {
             if activeTouches.isEmpty {
-                gestureStartTime = Date() // 🌟 開始計時
+                gestureStartTime = Date() // 開始計時
             }
             activeTouches[touchID] = touch
             if startPositions[touchID] == nil {
@@ -119,7 +119,7 @@ class GestureManager: ObservableObject {
                             maxMovement = movement
                         }
                         
-                        // 🌟 改變判定：Y向下小於 -0.06 視為有效下滑（方向靠近身體）
+                        // Y 向下移動小於 -0.06 視為有效下滑
                         if deltaY < -0.06 {
                             swipedDownCount += 1
                         }
@@ -127,7 +127,7 @@ class GestureManager: ObservableObject {
                 }
                 
                 if maxMovement < 0.02 {
-                    // 🌟 幾乎沒移動，當作輕觸 (Tap)
+                    // 移動距離極小，判定為輕觸 (Tap)
                     if duration < 0.25 {
                         if maxFingersInCurrentGesture == 3 {
                             if isEnabled("enableMiddleClick") { simulateMiddleClick() }
@@ -136,8 +136,8 @@ class GestureManager: ObservableObject {
                         }
                     }
                 } else {
-                    // 🌟 有明顯移動，當作滑動 (Swipe)
-                    // 絕大多數手指都有往下滑，且限制在 0.5 秒內完成，防止手指放著誤觸
+                    // 有明顯移動，判定為滑動 (Swipe)
+                    // 檢查多數手指是否向下滑動，並限制在 0.5 秒內完成
                     if duration < 0.5 {
                         if maxFingersInCurrentGesture == 3 && swipedDownCount >= 2 {
                             if isEnabled("enableEsc") { simulateEscKey() }
@@ -150,7 +150,7 @@ class GestureManager: ObservableObject {
                 maxFingersInCurrentGesture = 0
                 startPositions.removeAll()
                 lastPositions.removeAll()
-                gestureStartTime = nil // 🌟 清除計時
+                gestureStartTime = nil // 清除計時
             }
         }
     }
@@ -288,7 +288,7 @@ struct ContentView: View {
         .frame(width: 450, height: 380)
         .navigationTitle("app_name")
         .onAppear {
-            NSApp.activate(ignoringOtherApps: true) // 🌟 讓視窗一打開就強制顯示在最前面
+            NSApp.activate(ignoringOtherApps: true) // 確保視窗顯示在最前面
             hasPermission = AXIsProcessTrusted()
             if hasPermission { gestureManager.start() }
         }
