@@ -137,12 +137,12 @@ class GestureManager: ObservableObject {
                     }
                 } else {
                     // 有明顯移動，判定為滑動 (Swipe)
-                    // 檢查多數手指是否向下滑動，並限制在 0.5 秒內完成
-                    if duration < 0.5 {
-                        if maxFingersInCurrentGesture == 3 && swipedDownCount >= 2 {
-                            if isEnabled("enableEsc") { simulateEscKey() }
-                        } else if maxFingersInCurrentGesture == 4 && swipedDownCount >= 3 {
+                    // 檢查確實向下滑動的手指數量，並限制在 0.4 秒內完成
+                    if duration < 0.4 {
+                        if swipedDownCount == 4 {
                             if isEnabled("enableCmdW") { simulateCmdW() }
+                        } else if swipedDownCount == 3 {
+                            if isEnabled("enableEsc") { simulateEscKey() }
                         }
                     }
                 }
