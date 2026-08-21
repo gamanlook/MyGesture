@@ -142,7 +142,7 @@ class GestureManager: ObservableObject {
                 
                 // 只有在手指是「同步落下」的情況下，才允許觸發手勢
                 if isSynchronized {
-                    if maxMovement < 0.02 { 
+                    if maxMovement < 0.02 {
                         // 移動距離極小，判定為輕觸 (Tap)
                         if duration < 0.25 {
                             if maxFingersInCurrentGesture == 3 {
