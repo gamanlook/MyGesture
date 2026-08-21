@@ -17,6 +17,10 @@ class GestureManager: ObservableObject {
     var lastPositions:[Int32: OMSPosition] = [:] // 記錄手指最終位置
     var maxFingersInCurrentGesture = 0
     var gestureStartTime: Date? // 記錄手勢開始時間
+    var startTimes:[Int32: Date] = [:] // 記錄每根手指落下的確切時間
+    
+    // 定義「手指必須有多同步」，例如 0.15 秒內所有的手指都要碰到觸控板，超過就算分開碰（兩隻手）
+    let maxSyncDelay: TimeInterval = 0.15
     
     init() {
         Task {
@@ -83,6 +87,7 @@ class GestureManager: ObservableObject {
             activeTouches[touchID] = touch
             if startPositions[touchID] == nil {
                 startPositions[touchID] = touch.position
+                startTimes[touchID] = Date() // 記錄這根手指碰到的時間
             }
             lastPositions[touchID] = touch.position
             if activeTouches.count > maxFingersInCurrentGesture {
@@ -93,6 +98,7 @@ class GestureManager: ObservableObject {
             activeTouches[touchID] = touch
             if startPositions[touchID] == nil {
                 startPositions[touchID] = touch.position
+                startTimes[touchID] = Date() // 記錄這根手指碰到的時間
             }
             lastPositions[touchID] = touch.position
             if activeTouches.count > maxFingersInCurrentGesture {
@@ -105,6 +111,14 @@ class GestureManager: ObservableObject {
             
             if activeTouches.isEmpty {
                 let duration = Date().timeIntervalSince(gestureStartTime ?? Date())
+                
+                // 檢查這波手勢中，第一根手指跟最後一根手指落下的時間差
+                let firstTouchTime = startTimes.values.min() ?? Date()
+                let lastTouchTime = startTimes.values.max() ?? Date()
+                let syncDelay = lastTouchTime.timeIntervalSince(firstTouchTime)
+                
+                // 判斷是否為「同步落下」的單手手勢
+                let isSynchronized = syncDelay <= maxSyncDelay
                 
                 var maxMovement: Float = 0.0
                 var swipedDownCount = 0
@@ -126,23 +140,26 @@ class GestureManager: ObservableObject {
                     }
                 }
                 
-                if maxMovement < 0.02 {
-                    // 移動距離極小，判定為輕觸 (Tap)
-                    if duration < 0.25 {
-                        if maxFingersInCurrentGesture == 3 {
-                            if isEnabled("enableMiddleClick") { simulateMiddleClick() }
-                        } else if maxFingersInCurrentGesture == 4 {
-                            if isEnabled("enableMaximize") { maximizeFocusedWindow() }
+                // 只有在手指是「同步落下」的情況下，才允許觸發手勢
+                if isSynchronized {
+                    if maxMovement < 0.02 { 
+                        // 移動距離極小，判定為輕觸 (Tap)
+                        if duration < 0.25 {
+                            if maxFingersInCurrentGesture == 3 {
+                                if isEnabled("enableMiddleClick") { simulateMiddleClick() }
+                            } else if maxFingersInCurrentGesture == 4 {
+                                if isEnabled("enableMaximize") { maximizeFocusedWindow() }
+                            }
                         }
-                    }
-                } else {
-                    // 有明顯移動，判定為滑動 (Swipe)
-                    // 檢查確實向下滑動的手指數量，並限制在 0.4 秒內完成
-                    if duration < 0.4 {
-                        if swipedDownCount == 4 {
-                            if isEnabled("enableCmdW") { simulateCmdW() }
-                        } else if swipedDownCount == 3 {
-                            if isEnabled("enableEsc") { simulateEscKey() }
+                    } else {
+                        // 有明顯移動，判定為滑動 (Swipe)
+                        // 檢查確實向下滑動的手指數量，並限制在 0.4 秒內完成
+                        if duration < 0.4 {
+                            if swipedDownCount == 4 {
+                                if isEnabled("enableCmdW") { simulateCmdW() }
+                            } else if swipedDownCount == 3 {
+                                if isEnabled("enableEsc") { simulateEscKey() }
+                            }
                         }
                     }
                 }
@@ -150,6 +167,7 @@ class GestureManager: ObservableObject {
                 maxFingersInCurrentGesture = 0
                 startPositions.removeAll()
                 lastPositions.removeAll()
+                startTimes.removeAll() // 清除落下時間紀錄
                 gestureStartTime = nil // 清除計時
             }
         }
