@@ -52,19 +52,12 @@ class GestureManager: ObservableObject {
         return trusted
     }
 
-    /// 向系統登記權限請求並主動開啟系統設定頁面，避免 macOS 拒絕重彈提示框導致按鈕看似沒反應
+    /// 向系統登記權限請求並主動直達對應權限頁面（macOS 26 以下為輔助使用，macOS 27+ 為覆蓋系統與 App 防護）
     func openPermissionSettings() {
         let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
         _ = AXIsProcessTrustedWithOptions(options)
 
-        // macOS 27 起一般控制類 App 已從「輔助使用」拆至「系統與 App 保護覆寫」等類別，
-        // 開啟「隱私權與安全性」主頁避免誤導進僅限無障礙工具的舊頁；macOS 26 以下直達「輔助使用」
-        let isMacOS27OrLater = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
-        let urlString = isMacOS27OrLater
-            ? "x-apple.systempreferences:com.apple.preference.security"
-            : "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-
-        if let url = URL(string: urlString) {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }
     }
@@ -292,7 +285,6 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text("permission_required_message")
-                                .foregroundColor(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer()
                             Button("permission_open_settings") {
@@ -300,7 +292,7 @@ struct ContentView: View {
                             }
                         }
                         Text("permission_reassurance_note")
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
