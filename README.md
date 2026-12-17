@@ -49,7 +49,7 @@
 2. 依 macOS 版本首次開啟：\
    First launch by macOS version:
     - **macOS 14**：對 App「右鍵 > 打開」，直接跳第 5 步。\
-      **macOS 14:** **Right-click > Open**, then skip to step 5.
+      **macOS 14:** Right-click > Open, then skip to step 5.
     - **macOS 15 以上**：雙擊開啟一次，跳出「無法開啟」時按「完成」（別丟垃圾桶）。\
       **macOS 15 or later:** Open once. When the warning appears, click **Done** (do not move to Trash).
 
