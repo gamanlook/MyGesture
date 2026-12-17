@@ -1,7 +1,6 @@
 # MyGesture
 <img width="128" height="128" alt="AppIcon-iOS-Default-512@1x" src="https://github.com/user-attachments/assets/1df04cd3-0a0e-45ca-adc9-58712d82f3a2" />
 
-
 <br>
 <br>
 
@@ -11,10 +10,9 @@
 <br>
 
 🤟 **三指輕點**：滑鼠中鍵（可快速另開分頁）\
-👋 **三指下滑**：ESC鍵（可快速關閉預覽）\
+👋 **三指下滑**：ESC 鍵（可快速關閉預覽）\
 🖐️ **四指輕點**：填滿視窗（可快速讓視窗最大化）\
 🙌 **四指下滑**：⌘Command + W（可快速關閉分頁）
-
 
 🤟 **3-Finger Tap:** Middle Click (Quickly open links in new tabs)\
 👋 **3-Finger Swipe Down:** ESC Key (Quickly close the preview)\
@@ -29,52 +27,66 @@
 
 ## 注意事項 / Notes
 
-😇 **完全免費**：由於我沒有繳每年99美金的開發保護費，所以**安裝起來會比較麻煩**。\
-💻 **最低需求**：macOS Sonoma 14.3 以上\
-🖱️ **巧控滑鼠**：如果電腦有接蘋果的巧控滑鼠(Magic Mouse)，該APP的手勢只有滑鼠能用，觸控板則不行。
+😇 **完全免費**：沒繳每年 99 美金的開發保護費，所以安裝比較麻煩。\
+🔒 **隱私安心**：僅用於模擬按鍵與調整視窗，完全離線，不會讀取或更改任何資料。\
+💻 **最低需求**：macOS Sonoma 14.3 以上。\
+🖱️ **巧控滑鼠**：若連接蘋果巧控滑鼠 (Magic Mouse)，手勢僅支援滑鼠、不支援觸控板。\
+⚠️ **如果失靈**：參見安裝方法第 6 步，在權限清單選取 MyGesture，點左下角 `-` 刪除後，再按 `+` 重新加入。
 
-😇 **Completely Free:** Since I didn't pay the $99/year Apple Developer fee, **the installation process is a bit more complicated.**\
+😇 **Completely Free:** Since I didn't pay the $99/year Apple Developer fee, installation takes a few extra steps.\
+🔒 **Privacy First:** Used only to simulate inputs and resize windows. Runs completely offline and never reads or modifies your data.\
 💻 **Requirements:** macOS Sonoma 14.3 or later.\
-🖱️ **Magic Mouse:** If an Apple Magic Mouse is connected, this app's custom gestures will only work on the mouse and not on the trackpad.
+🖱️ **Magic Mouse:** When connected, custom gestures work only on the Magic Mouse, not the trackpad.\
+⚠️ **Stopped Working?:** See step 6 below. Select MyGesture in the permission list, click `-` to remove it, then click `+` to re-add it.
 
 <br>
 
 ## 安裝方法 / Installation Guide
 
-1. [下載](https://github.com/gamanlook/MyGesture/releases/latest/download/MyGesture.zip)並解壓縮後，請把 MyGesture.app 拖曳到你的 「應用程式 (Applications)」 資料夾中。\
-   After [downloading](https://github.com/gamanlook/MyGesture/releases/latest/download/MyGesture.zip) and unzipping, drag `MyGesture.app` into your **Applications** folder.
+1. [下載](https://github.com/gamanlook/MyGesture/releases/latest/download/MyGesture.zip)並解壓縮後，將 `MyGesture.app` 拖曳到「應用程式 (Applications)」資料夾。\
+   [Download](https://github.com/gamanlook/MyGesture/releases/latest/download/MyGesture.zip) and unzip, then drag `MyGesture.app` into your **Applications** folder.
 
-2. 接下來根據電腦新舊有不同走法：\
-   The next steps depend on your macOS version:
-    - **若電腦比 macOS 15 更舊**：可以直接「右鍵 > 打開」，然後接續第5步。
-    - **若電腦為 macOS 15 以上**：嘗試執行一次 APP，看到「無法開啟」的警告窗，先按「完成」（請不要丟到垃圾桶）。
-    - **Older than macOS 15:** Simply "Right-click > Open", then skip to step 5.
-    - **macOS 15 or later:** Try to run the app once. When you see the "cannot be opened" warning, click "Done" (Please do NOT move it to the trash).
-   <img width="290" height="260" alt="image" src="https://github.com/user-attachments/assets/d8b673c9-de2c-402d-8cc0-bbfe1f1c7733" />
+2. 依 macOS 版本首次開啟：\
+   First launch by macOS version:
+    - **macOS 14**：對 App「右鍵 > 打開」，直接跳第 5 步。\
+      **macOS 14:** **Right-click > Open**, then skip to step 5.
+    - **macOS 15 以上**：雙擊開啟一次，跳出「無法開啟」時按「完成」（別丟垃圾桶）。\
+      **macOS 15 or later:** Open once. When the warning appears, click **Done** (do not move to Trash).
 
-3. 選擇螢幕左上角「蘋果」選單 >「系統設定」，然後找到側邊欄的「隱私權與安全性」（你可能需要向下捲動）。\
-   Go to the Apple menu () > **System Settings**, then select **Privacy & Security** in the sidebar (you may need to scroll down).
+      <img width="290" height="260" alt="image" src="https://github.com/user-attachments/assets/d8b673c9-de2c-402d-8cc0-bbfe1f1c7733" />
 
-4. 於「隱私權與安全性」內找到「已阻擋...」（需要向下捲動找），然後按一下「強制打開」。\
-   Scroll down to find the message saying the app was blocked, and click **"Open Anyway"**.
-    <img width="429" height="222" alt="image" src="https://github.com/user-attachments/assets/0d310e08-03cb-4185-a797-15817b3b5b8d" />
+3. 點左上角「蘋果」選單 >「系統設定」>「隱私權與安全性」（向下捲動）。\
+   Go to **Apple menu** > **System Settings** > **Privacy & Security** (scroll down).
 
-5. 此時 MyGesture 就會出現於螢幕右上角。\
-   MyGesture will now appear in your top-right menu bar.\
-    <img width="280" height="116" alt="image" src="https://github.com/user-attachments/assets/3240f5d8-a442-423e-a9d4-6e3d6639ecf1" />
+4. 找到「已阻擋...」（向下捲動），點「強制打開」。\
+   Scroll down to the blocked notice and click **Open Anyway**.
 
-6. 點擊「偏好設定...」 > 點擊「開啟權限設定」> 點擊彈出視窗的「打開系統設定」。\
-   Click **Preferences...** > click **Open Permission Settings** > click **Open System Settings** in the pop-up window.
-    - 也可以從「蘋果」選單 >「系統設定」>「隱私權與安全性」>「輔助使用」（需要向下捲動找）。\
-      *(Alternatively, go to Apple menu > System Settings > Privacy & Security > Accessibility).*
+   <img width="429" height="222" alt="image" src="https://github.com/user-attachments/assets/0d310e08-03cb-4185-a797-15817b3b5b8d" />
 
-7. 選擇 MyGesture 將「開關打開」。\
-   Toggle the switch next to **MyGesture** to **ON**.
-    - ⚠️如果APP失靈，點擊左下角的「-」將其刪除，然後「+」重新選擇 MyGesture。\
-      ⚠️*If the app doesn't work, select it, click the "-" button below to remove it, then click "+" to re-add MyGesture.*
-    <img width="400" height="370" alt="image" src="https://github.com/user-attachments/assets/47d09a14-097f-4769-ad2d-52e9357a7ad4" />
+5. 打開後會自動跳出設定視窗，點「開啟權限設定」（會直接帶往對應頁面）。\
+   The settings window opens automatically. Click **Open Permission Settings**.
 
-8. **大功告成！ / All Done!**\
-   可以順便去「系統設定」>「觸控式軌跡板」把會衝突打架的手勢（三指輕觸、三指下滑）關掉。\
-   You can also go to **System Settings** > **Trackpad** to disable any conflicting native gestures (like 3-finger tap or 3-finger swipe down).
-    <img width="800" height="370" alt="image" src="https://github.com/user-attachments/assets/b6f1078e-4f23-47dd-875a-9067f00dc43e" />
+   <img width="280" height="116" alt="image" src="https://github.com/user-attachments/assets/3240f5d8-a442-423e-a9d4-6e3d6639ecf1" />
+
+6. 依 macOS 版本開啟權限：\
+   Grant permission by macOS version:
+    - **macOS 26 以下**：在「輔助使用」按 `+` 加入 MyGesture，並啟用。\
+      **macOS 26 or earlier:** In **Accessibility**, click `+` to add MyGesture and turn it ON.
+
+      <img width="400" height="370" alt="image" src="https://github.com/user-attachments/assets/47d09a14-097f-4769-ad2d-52e9357a7ad4" />
+
+    - **macOS 27 以上**：在「覆蓋系統與 App 防護」按 `+` 加入 MyGesture → 選「覆蓋系統防護」。\
+      **macOS 27 or later:** In **System & App Protection Override**, click `+` to add MyGesture → click **Bypass System Protections**.
+
+      <img width="590" height="370" alt="image" src="https://github.com/user-attachments/assets/43e7c4af-e0f8-43ad-819a-bb6aee635cbd" />
+
+      接著會遇到 macOS 制式警告，MyGesture 並不會讀寫任何資料，請安心依序按「好」→ 點「允許覆蓋系統與 App 防護」。\
+      Safe to ignore the warning—MyGesture never reads your data. Click **OK** on each → **Allow System & App Protection Override**.
+
+      <img width="590" height="370" alt="image" src="https://github.com/user-attachments/assets/cdedfff3-2813-4ec6-8b12-384d02f236a5" />
+
+7. **大功告成！ / All Done!**\
+   建議至「系統設定」>「觸控式軌跡板」關閉衝突的系統手勢（三指輕觸、三指下滑）。\
+   Go to **System Settings** > **Trackpad** to disable conflicting native gestures (3-finger tap, 3-finger swipe down).
+
+   <img width="800" height="370" alt="image" src="https://github.com/user-attachments/assets/b6f1078e-4f23-47dd-875a-9067f00dc43e" />
