@@ -31,13 +31,13 @@
 🔒 **隱私安心**：僅用於模擬按鍵與調整視窗，完全離線，不會讀取或更改任何資料。\
 💻 **最低需求**：macOS Sonoma 14.3 以上。\
 🖱️ **巧控滑鼠**：若連接蘋果巧控滑鼠 (Magic Mouse)，手勢僅支援滑鼠、不支援觸控板。\
-⚠️ **如果失靈**：參見安裝方法第 6 步，在權限清單選取 MyGesture，點左下角 `-` 刪除後，再按 `+` 重新加入。
+⚠️ **如果失靈**：參見安裝方法第 6 步，將 MyGesture 刪除後重新加入。
 
 😇 **Completely Free:** Since I didn't pay the $99/year Apple Developer fee, installation takes a few extra steps.\
 🔒 **Privacy First:** Used only to simulate inputs and resize windows. Runs completely offline and never reads or modifies your data.\
 💻 **Requirements:** macOS Sonoma 14.3 or later.\
 🖱️ **Magic Mouse:** When connected, custom gestures work only on the Magic Mouse, not the trackpad.\
-⚠️ **Stopped Working?:** See step 6 below. Select MyGesture in the permission list, click `-` to remove it, then click `+` to re-add it.
+⚠️ **Stopped Working?** See step 6 to remove and re-add MyGesture.
 
 <br>
 
@@ -68,8 +68,13 @@
 
    <img width="280" height="116" alt="image" src="https://github.com/user-attachments/assets/3240f5d8-a442-423e-a9d4-6e3d6639ecf1" />
 
+
 6. 依 macOS 版本開啟權限：\
    Grant permission by macOS version:
+   
+   ⚠️ **更新或失靈時**：選取 MyGesture，按 `-` 刪除再按 `+` 重加。\
+   ⚠️ **Updating or not working:** Select MyGesture, click `-` to remove, then `+` to re-add.
+   
     - **macOS 26 以下**：在「輔助使用」按 `+` 加入 MyGesture，並啟用。\
       **macOS 26 or earlier:** In **Accessibility**, click `+` to add MyGesture and turn it ON.
 
