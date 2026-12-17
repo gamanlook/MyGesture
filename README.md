@@ -72,8 +72,8 @@
 6. 依 macOS 版本開啟權限：\
    Grant permission by macOS version:
    
-   ⚠️ **更新或失靈時**：選取 MyGesture，按 `-` 刪除再按 `+` 重加。\
-   ⚠️ **Updating or not working:** Select MyGesture, click `-` to remove, then `+` to re-add.
+   ⚠️ **清單裡已有卻無效？** 選取 MyGesture，按 `-` 刪除再按 `+` 重加。\
+   ⚠️ **Already listed, still not working?** Select MyGesture, click `-` to remove, then `+` to re-add.
    
     - **macOS 26 以下**：在「輔助使用」按 `+` 加入 MyGesture，並啟用。\
       **macOS 26 or earlier:** In **Accessibility**, click `+` to add MyGesture and turn it ON.
