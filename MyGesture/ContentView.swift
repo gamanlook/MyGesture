@@ -9,9 +9,10 @@ import Combine // 確保 ObservableObject 協議正常運作
 class GestureManager: ObservableObject {
     let manager = OMSManager.shared
     
-    // 加上 @Published 確保編譯器自動合成 ObservableObject 需要的實作
+    // 由 GestureManager 統一持有權限與監聽狀態，作為全 App 的單一事實來源
     @Published var isListening = false
-    
+    @Published var hasPermission = AXIsProcessTrusted()
+
     var activeTouches:[Int32: OMSTouchData] = [:]
     var startPositions:[Int32: OMSPosition] = [:]
     var lastPositions:[Int32: OMSPosition] = [:] // 記錄手指最終位置
@@ -33,18 +34,58 @@ class GestureManager: ObservableObject {
         setupWakeListener() // 啟動睡眠狀態與解鎖的監聽器
     }
     
+    /// 冪等啟動監聽，避免重複建立觸控板連線
     func start() {
+        guard !isListening else { return }
         manager.startListening()
         isListening = true
     }
+
+    /// 即時刷新系統輔助使用權限，若已授權則自動啟動手勢監聽
+    @discardableResult
+    func refreshPermissionAndStartIfNeeded() -> Bool {
+        let trusted = AXIsProcessTrusted()
+        hasPermission = trusted
+        if trusted {
+            start()
+        }
+        return trusted
+    }
+
+    /// 向系統登記權限請求並主動開啟系統設定頁面，避免 macOS 拒絕重彈提示框導致按鈕看似沒反應
+    func openPermissionSettings() {
+        let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
+        _ = AXIsProcessTrustedWithOptions(options)
+
+        // macOS 27 起一般控制類 App 已從「輔助使用」拆至「系統與 App 保護覆寫」等類別，
+        // 開啟「隱私權與安全性」主頁避免誤導進僅限無障礙工具的舊頁；macOS 26 以下直達「輔助使用」
+        let isMacOS27OrLater = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
+        let urlString = isMacOS27OrLater
+            ? "x-apple.systempreferences:com.apple.preference.security"
+            : "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+
+        if let url = URL(string: urlString) {
+            NSWorkspace.shared.open(url)
+        }
+    }
     
-    func restart() {
+    func restart(delay: TimeInterval = 2.0) {
         manager.stopListening()
         isListening = false
-        // 延遲兩秒等系統的觸控板硬體完全啟動後，再重新連線
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            self.manager.startListening()
-            self.isListening = true
+        // 延遲等系統的觸控板硬體完全啟動後，再重新連線
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            self?.refreshPermissionAndStartIfNeeded()
+        }
+    }
+
+    /// 系統開機自動啟動後，於短暫延遲補做一次快速重連，防止冷開機觸控板驅動尚未就緒
+    func scheduleColdBootStabilization() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2.5))
+            guard let self, self.activeTouches.isEmpty else { return }
+            guard self.refreshPermissionAndStartIfNeeded() else { return }
+            self.restart(delay: 0.1)
         }
     }
     
@@ -52,8 +93,8 @@ class GestureManager: ObservableObject {
         let nc = NSWorkspace.shared.notificationCenter
         
         // 1. 監聽系統喚醒
-        nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
-            // 確保在 MainActor 執行
+        nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
             Task { @MainActor in
                 self.restart()
             }
@@ -61,7 +102,8 @@ class GestureManager: ObservableObject {
         
         // 2. 監聽螢幕解鎖
         let dnc = DistributedNotificationCenter.default()
-        dnc.addObserver(forName: Notification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { _ in
+        dnc.addObserver(forName: Notification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
             Task { @MainActor in
                 self.restart()
             }
@@ -236,7 +278,7 @@ class GestureManager: ObservableObject {
 // --- 介面設計 ---
 struct ContentView: View {
     @ObservedObject var gestureManager: GestureManager
-    @State var hasPermission = false
+    @ObservedObject var launchAtLoginManager: LaunchAtLoginManager
     
     @AppStorage("enableMiddleClick") var enableMiddleClick = true
     @AppStorage("enableEsc") var enableEsc = true
@@ -246,15 +288,21 @@ struct ContentView: View {
     var body: some View {
         Form {
             Section {
-                if !hasPermission {
-                    HStack {
-                        Text("permission_required_message")
-                            .foregroundColor(.secondary)
-                        Spacer()
-                        Button("permission_open_settings") {
-                            let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
-                            _ = AXIsProcessTrustedWithOptions(options)
+                if !gestureManager.hasPermission {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("permission_required_message")
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer()
+                            Button("permission_open_settings") {
+                                gestureManager.openPermissionSettings()
+                            }
                         }
+                        Text("permission_reassurance_note")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     HStack {
@@ -262,6 +310,31 @@ struct ContentView: View {
                         Spacer()
                         Text("permission_status_granted")
                             .foregroundColor(.secondary)
+                    }
+                }
+
+                Toggle(isOn: Binding(
+                    get: { launchAtLoginManager.isEnabled },
+                    set: { launchAtLoginManager.setEnabled($0) }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("launch_at_login_title")
+                        Text("launch_at_login_desc")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .toggleStyle(.switch)
+
+                if launchAtLoginManager.requiresApproval {
+                    HStack {
+                        Text("launch_at_login_approval_message")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Button("launch_at_login_open_settings") {
+                            launchAtLoginManager.openSystemSettings()
+                        }
                     }
                 }
             }
@@ -303,21 +376,13 @@ struct ContentView: View {
             .toggleStyle(.switch)
         }
         .formStyle(.grouped)
-        .frame(width: 450, height: 380)
+        .scrollDisabled(true)
+        .frame(width: AppDelegate.settingsWindowWidth)
+        .fixedSize(horizontal: false, vertical: true)
         .navigationTitle("app_name")
         .onAppear {
-            NSApp.activate(ignoringOtherApps: true) // 確保視窗顯示在最前面
-            hasPermission = AXIsProcessTrusted()
-            if hasPermission { gestureManager.start() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            let currentPermission = AXIsProcessTrusted()
-            if currentPermission != hasPermission {
-                hasPermission = currentPermission
-                if hasPermission && !gestureManager.isListening {
-                    gestureManager.start()
-                }
-            }
+            gestureManager.refreshPermissionAndStartIfNeeded()
+            launchAtLoginManager.refreshStatus()
         }
     }
 }
