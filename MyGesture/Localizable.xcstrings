@@ -415,52 +415,6 @@
         }
       }
     },
-    "launch_at_login_approval_message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow MyGesture in Login Items to enable auto-launch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite MyGesture en Ítems de inicio para activar el inicio automático."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorisez MyGesture dans Ouverture pour activer le démarrage automatique."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動起動を有効にするには、「ログイン項目」でMyGestureを許可してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자동 실행을 사용하려면 로그인 항목에서 MyGesture를 허용하세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請至系統設定的「登入項目」允許 MyGesture"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請前往系統設定的「登入項目」允許 MyGesture"
-          }
-        }
-      }
-    },
     "launch_at_login_desc" : {
       "localizations" : {
         "en" : {
@@ -503,52 +457,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登入 Mac 時自動於選單列背景啟用"
-          }
-        }
-      }
-    },
-    "launch_at_login_open_settings" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Login Items"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir ítems de inicio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir Ouverture"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ログイン項目を開く"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "로그인 항목 열기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟登入項目"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟登入項目"
           }
         }
       }

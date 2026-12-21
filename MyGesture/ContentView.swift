@@ -1,44 +1,65 @@
 import SwiftUI
 import AppKit
-import OpenMultitouchSupport
 import CoreGraphics
 import ApplicationServices
 import Combine // 確保 ObservableObject 協議正常運作
 
+/// 單一多點觸控裝置的獨立手勢追蹤狀態，確保內建觸控板、外接巧控板與巧控滑鼠互不干擾
+private struct DeviceGestureTracker {
+    var activeTouches: [Int32: TouchPoint] = [:]
+    var startPositions: [Int32: TouchPosition] = [:]
+    var lastPositions: [Int32: TouchPosition] = [:] // 記錄手指最終位置
+    var maxFingersInCurrentGesture = 0
+    var gestureStartTime: Date? // 記錄手勢開始時間
+    var startTimes: [Int32: Date] = [:] // 記錄每根手指落下的確切時間
+
+    var hasActiveTouches: Bool {
+        !activeTouches.isEmpty
+    }
+
+    mutating func reset() {
+        activeTouches.removeAll()
+        startPositions.removeAll()
+        lastPositions.removeAll()
+        startTimes.removeAll()
+        maxFingersInCurrentGesture = 0
+        gestureStartTime = nil
+    }
+}
+
 @MainActor
 class GestureManager: ObservableObject {
-    let manager = OMSManager.shared
-    
+    private let engine = MultitouchEngine()
+
     // 由 GestureManager 統一持有權限與監聽狀態，作為全 App 的單一事實來源
     @Published var isListening = false
     @Published var hasPermission = AXIsProcessTrusted()
 
-    var activeTouches:[Int32: OMSTouchData] = [:]
-    var startPositions:[Int32: OMSPosition] = [:]
-    var lastPositions:[Int32: OMSPosition] = [:] // 記錄手指最終位置
-    var maxFingersInCurrentGesture = 0
-    var gestureStartTime: Date? // 記錄手勢開始時間
-    var startTimes:[Int32: Date] = [:] // 記錄每根手指落下的確切時間
-    
+    // 依物理裝置識別碼各自隔離手勢狀態，防止不同裝置（如觸控板＋巧控滑鼠）同時接觸時互相干擾
+    private var deviceTrackers: [UInt: DeviceGestureTracker] = [:]
+
     // 定義「手指必須有多同步」，例如 0.15 秒內所有的手指都要碰到觸控板，超過就算分開碰（兩隻手）
     let maxSyncDelay: TimeInterval = 0.15
-    
+
+    private var hasActiveTouchesAcrossDevices: Bool {
+        deviceTrackers.values.contains { $0.hasActiveTouches }
+    }
+
     init() {
-        Task {
-            for await touches in manager.touchDataStream {
-                for touch in touches {
-                    processTouch(touch)
-                }
-            }
+        engine.onTouchFrame = { [weak self] frame in
+            self?.processFrame(frame)
+        }
+        engine.onDevicesReset = { [weak self] in
+            self?.deviceTrackers.removeAll()
         }
         setupWakeListener() // 啟動睡眠狀態與解鎖的監聽器
     }
-    
-    /// 冪等啟動監聽，避免重複建立觸控板連線
+
+    /// 冪等啟動全裝置監聽，避免重複建立連線
     func start() {
         guard !isListening else { return }
-        manager.startListening()
-        isListening = true
+        engine.startListening()
+        isListening = engine.isListening
     }
 
     /// 即時刷新系統輔助使用權限，若已授權則自動啟動手勢監聽
@@ -61,9 +82,10 @@ class GestureManager: ObservableObject {
             NSWorkspace.shared.open(url)
         }
     }
-    
+
     func restart(delay: TimeInterval = 2.0) {
-        manager.stopListening()
+        engine.stopListening()
+        deviceTrackers.removeAll()
         isListening = false
         // 延遲等系統的觸控板硬體完全啟動後，再重新連線
         Task { @MainActor [weak self] in
@@ -76,15 +98,15 @@ class GestureManager: ObservableObject {
     func scheduleColdBootStabilization() {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(2.5))
-            guard let self, self.activeTouches.isEmpty else { return }
+            guard let self, !self.hasActiveTouchesAcrossDevices else { return }
             guard self.refreshPermissionAndStartIfNeeded() else { return }
             self.restart(delay: 0.1)
         }
     }
-    
+
     func setupWakeListener() {
         let nc = NSWorkspace.shared.notificationCenter
-        
+
         // 1. 監聽系統喚醒
         nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
@@ -92,7 +114,7 @@ class GestureManager: ObservableObject {
                 self.restart()
             }
         }
-        
+
         // 2. 監聽螢幕解鎖
         let dnc = DistributedNotificationCenter.default()
         dnc.addObserver(forName: Notification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
@@ -102,7 +124,7 @@ class GestureManager: ObservableObject {
             }
         }
     }
-    
+
     // 讀取偏好設定的開關狀態
     func isEnabled(_ key: String) -> Bool {
         if UserDefaults.standard.object(forKey: key) == nil {
@@ -110,79 +132,99 @@ class GestureManager: ObservableObject {
         }
         return UserDefaults.standard.bool(forKey: key)
     }
-    
-    func processTouch(_ touch: OMSTouchData) {
+
+    /// 處理單一裝置送來的一幀觸控資料
+    private func processFrame(_ frame: TouchFrame) {
+        if frame.touches.isEmpty {
+            // 若硬體已回報無任何手指接觸，清理可能殘留的狀態以避免卡死
+            if deviceTrackers[frame.deviceID]?.hasActiveTouches == true {
+                deviceTrackers[frame.deviceID]?.reset()
+            }
+            return
+        }
+
+        var tracker = deviceTrackers[frame.deviceID] ?? DeviceGestureTracker()
+        for touch in frame.touches {
+            processTouch(touch, tracker: &tracker)
+        }
+        deviceTrackers[frame.deviceID] = tracker
+    }
+
+    private func processTouch(_ touch: TouchPoint, tracker: inout DeviceGestureTracker) {
         let state = touch.state
         let touchID = touch.id
-        
+
         if state == .starting || state == .making {
-            if activeTouches.isEmpty {
-                gestureStartTime = Date() // 開始計時
+            if tracker.activeTouches.isEmpty {
+                tracker.gestureStartTime = Date() // 開始計時
             }
-            activeTouches[touchID] = touch
-            if startPositions[touchID] == nil {
-                startPositions[touchID] = touch.position
-                startTimes[touchID] = Date() // 記錄這根手指碰到的時間
+            tracker.activeTouches[touchID] = touch
+            if tracker.startPositions[touchID] == nil {
+                tracker.startPositions[touchID] = touch.position
+                tracker.startTimes[touchID] = Date() // 記錄這根手指碰到的時間
             }
-            lastPositions[touchID] = touch.position
-            if activeTouches.count > maxFingersInCurrentGesture {
-                maxFingersInCurrentGesture = activeTouches.count
+            tracker.lastPositions[touchID] = touch.position
+            if tracker.activeTouches.count > tracker.maxFingersInCurrentGesture {
+                tracker.maxFingersInCurrentGesture = tracker.activeTouches.count
             }
         }
         else if state == .touching || state == .lingering {
-            activeTouches[touchID] = touch
-            if startPositions[touchID] == nil {
-                startPositions[touchID] = touch.position
-                startTimes[touchID] = Date() // 記錄這根手指碰到的時間
+            tracker.activeTouches[touchID] = touch
+            if tracker.startPositions[touchID] == nil {
+                tracker.startPositions[touchID] = touch.position
+                tracker.startTimes[touchID] = Date() // 記錄這根手指碰到的時間
             }
-            lastPositions[touchID] = touch.position
-            if activeTouches.count > maxFingersInCurrentGesture {
-                maxFingersInCurrentGesture = activeTouches.count
+            tracker.lastPositions[touchID] = touch.position
+            if tracker.activeTouches.count > tracker.maxFingersInCurrentGesture {
+                tracker.maxFingersInCurrentGesture = tracker.activeTouches.count
             }
         }
         else if state == .breaking || state == .leaving || state == .notTouching {
-            activeTouches.removeValue(forKey: touchID)
-            lastPositions[touchID] = touch.position
-            
-            if activeTouches.isEmpty {
-                let duration = Date().timeIntervalSince(gestureStartTime ?? Date())
-                
+            tracker.activeTouches.removeValue(forKey: touchID)
+            tracker.lastPositions[touchID] = touch.position
+
+            if tracker.activeTouches.isEmpty {
+                let duration = Date().timeIntervalSince(tracker.gestureStartTime ?? Date())
+
                 // 檢查這波手勢中，第一根手指跟最後一根手指落下的時間差
-                let firstTouchTime = startTimes.values.min() ?? Date()
-                let lastTouchTime = startTimes.values.max() ?? Date()
+                let firstTouchTime = tracker.startTimes.values.min() ?? Date()
+                let lastTouchTime = tracker.startTimes.values.max() ?? Date()
                 let syncDelay = lastTouchTime.timeIntervalSince(firstTouchTime)
-                
+
                 // 判斷是否為「同步落下」的單手手勢
                 let isSynchronized = syncDelay <= maxSyncDelay
-                
+
                 var maxMovement: Float = 0.0
                 var swipedDownCount = 0
-                
-                for (id, startPos) in startPositions {
-                    if let endPos = lastPositions[id] {
+
+                for (id, startPos) in tracker.startPositions {
+                    if let endPos = tracker.lastPositions[id] {
                         let deltaX = endPos.x - startPos.x
                         let deltaY = endPos.y - startPos.y
-                        let movement = sqrt(deltaX*deltaX + deltaY*deltaY)
-                        
+                        let movement = sqrt(deltaX * deltaX + deltaY * deltaY)
+
                         if movement > maxMovement {
                             maxMovement = movement
                         }
-                        
+
                         // Y 向下移動小於 -0.06 視為有效下滑
                         if deltaY < -0.06 {
                             swipedDownCount += 1
                         }
                     }
                 }
-                
+
+                let maxFingers = tracker.maxFingersInCurrentGesture
+                tracker.reset()
+
                 // 只有在手指是「同步落下」的情況下，才允許觸發手勢
                 if isSynchronized {
                     if maxMovement < 0.02 {
                         // 移動距離極小，判定為輕觸 (Tap)
                         if duration < 0.25 {
-                            if maxFingersInCurrentGesture == 3 {
+                            if maxFingers == 3 {
                                 if isEnabled("enableMiddleClick") { simulateMiddleClick() }
-                            } else if maxFingersInCurrentGesture == 4 {
+                            } else if maxFingers == 4 {
                                 if isEnabled("enableMaximize") { maximizeFocusedWindow() }
                             }
                         }
@@ -198,12 +240,6 @@ class GestureManager: ObservableObject {
                         }
                     }
                 }
-                
-                maxFingersInCurrentGesture = 0
-                startPositions.removeAll()
-                lastPositions.removeAll()
-                startTimes.removeAll() // 清除落下時間紀錄
-                gestureStartTime = nil // 清除計時
             }
         }
     }
@@ -317,18 +353,6 @@ struct ContentView: View {
                     }
                 }
                 .toggleStyle(.switch)
-
-                if launchAtLoginManager.requiresApproval {
-                    HStack {
-                        Text("launch_at_login_approval_message")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                        Button("launch_at_login_open_settings") {
-                            launchAtLoginManager.openSystemSettings()
-                        }
-                    }
-                }
             }
             
             Section {

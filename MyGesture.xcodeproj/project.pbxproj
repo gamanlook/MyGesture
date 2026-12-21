@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		E6CC20E32FA991A600A66160 /* OpenMultitouchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = E6CC20E22FA991A600A66160 /* OpenMultitouchSupport */; };
 		E6CC20EF2FAAE34A00A66160 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E6CC20EE2FAAE34A00A66160 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
@@ -29,7 +28,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E6CC20E32FA991A600A66160 /* OpenMultitouchSupport in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -73,7 +71,6 @@
 			);
 			name = MyGesture;
 			packageProductDependencies = (
-				E6CC20E22FA991A600A66160 /* OpenMultitouchSupport */,
 			);
 			productName = MyGesture;
 			productReference = E6CC20D32FA98BA000A66160 /* MyGesture.app */;
@@ -106,7 +103,6 @@
 			mainGroup = E6CC20CA2FA98BA000A66160;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				E6CC20E12FA991A600A66160 /* XCRemoteSwiftPackageReference "OpenMultitouchSupport" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E6CC20D42FA98BA000A66160 /* Products */;
@@ -288,7 +284,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.3;
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.gaman.MyGesture;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -325,7 +321,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.3;
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.gaman.MyGesture;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -362,25 +358,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		E6CC20E12FA991A600A66160 /* XCRemoteSwiftPackageReference "OpenMultitouchSupport" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Kyome22/OpenMultitouchSupport";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 3.0.3;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		E6CC20E22FA991A600A66160 /* OpenMultitouchSupport */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E6CC20E12FA991A600A66160 /* XCRemoteSwiftPackageReference "OpenMultitouchSupport" */;
-			productName = OpenMultitouchSupport;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E6CC20CB2FA98BA000A66160 /* Project object */;
 }
