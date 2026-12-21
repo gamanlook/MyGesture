@@ -30,13 +30,11 @@
 😇 **完全免費**：沒繳每年 99 美金的開發保護費，所以安裝比較麻煩。\
 🔒 **隱私安心**：僅用於模擬按鍵與調整視窗，完全離線，不會讀取或更改任何資料。\
 💻 **最低需求**：macOS Sonoma 14.3 以上。\
-🖱️ **巧控滑鼠**：若連接蘋果巧控滑鼠 (Magic Mouse)，手勢僅支援滑鼠、不支援觸控板。\
 ⚠️ **如果失靈**：參見安裝方法第 6 步，將 MyGesture 刪除後重新加入。
 
 😇 **Completely Free:** Since I didn't pay the $99/year Apple Developer fee, installation takes a few extra steps.\
 🔒 **Privacy First:** Used only to simulate inputs and resize windows. Runs completely offline and never reads or modifies your data.\
 💻 **Requirements:** macOS Sonoma 14.3 or later.\
-🖱️ **Magic Mouse:** When connected, custom gestures work only on the Magic Mouse, not the trackpad.\
 ⚠️ **Stopped Working?** See step 6 to remove and re-add MyGesture.
 
 <br>
