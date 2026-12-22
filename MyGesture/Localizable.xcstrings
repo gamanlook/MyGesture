@@ -650,43 +650,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Match Windows wheel direction for scroll-wheel mice without affecting trackpads or Magic Mouse."
+            "value" : "Match Windows wheel direction without affecting trackpads or Magic Mouse."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa la dirección de Windows para ratones con rueda sin afectar al trackpad ni al Magic Mouse."
+            "value" : "Usa la dirección de Windows para la rueda sin afectar al trackpad ni al Magic Mouse."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adopte le sens de défilement Windows pour les souris à molette sans affecter le trackpad ni la Magic Mouse."
+            "value" : "Aligne le sens de la molette sur Windows sans affecter le trackpad ni la Magic Mouse."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "トラックパッドやMagic Mouseに影響せず、ホイールマウスの方向をWindowsと同じにします。"
+            "value" : "トラックパッドやMagic Mouseに影響せず、ホイール方向をWindowsと同じにします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "트랙패드와 Magic Mouse에는 영향을 주지 않고 휠 마우스만 Windows 방향으로 맞춥니다."
+            "value" : "트랙패드와 Magic Mouse에 영향을 주지 않고 휠 방향을 Windows와 맞춥니다."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "讓實體滾輪與 Windows 一致，不影響觸控板與巧控滑鼠"
+            "value" : "滾輪方向與 Windows 一致，不影響觸控板與巧控滑鼠"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "讓實體滾輪與 Windows 一致，不影響觸控板與巧控滑鼠"
+            "value" : "滾輪方向與 Windows 一致，不影響觸控板與巧控滑鼠"
           }
         }
       }
@@ -696,43 +696,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Classic Mouse Wheel Scrolling"
+            "value" : "Reverse Mouse Wheel"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desplazamiento clásico con rueda de ratón"
+            "value" : "Invertir rueda del ratón"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Défilement classique de la molette"
+            "value" : "Inverser la molette de la souris"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マウスホイールを従来の方向に"
+            "value" : "マウスホイールを反転"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마우스 휠 기본 방향 사용"
+            "value" : "마우스 휠 반전"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "滑鼠滾輪使用傳統方向"
+            "value" : "反轉滑鼠滾輪"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "滑鼠滾輪使用傳統方向"
+            "value" : "反轉滑鼠滾輪"
           }
         }
       }
@@ -742,43 +742,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Natural Scrolling is currently off—already using classic scrolling."
+            "value" : "Natural Scrolling is off—already matching Windows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El «Desplazamiento natural» está desactivado; ya usa la dirección clásica."
+            "value" : "«Desplazamiento natural» está desactivado; ya coincide con Windows."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le « Défilement naturel » est désactivé ; le sens classique est déjà actif."
+            "value" : "« Défilement naturel » est désactivé ; le sens correspond déjà à Windows."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "システムの「ナチュラルスクロール」がオフのため、すでに従来の方向です。"
+            "value" : "「ナチュラルスクロール」がオフのため、現在Windowsと同じ方向です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시스템의 '자연스러운 스크롤'이 꺼져 있어 이미 기본 방향입니다."
+            "value" : "'자연스러운 스크롤'이 꺼져 있어 현재 Windows와 같은 방향입니다."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系統「自然捲動」目前為關閉，已是傳統方向。"
+            "value" : "「自然捲動」已關閉，目前與 Windows 同方向"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系統「自然捲動」目前為關閉，已是傳統方向。"
+            "value" : "「自然捲動」已關閉，目前與 Windows 同方向"
           }
         }
       }
