@@ -308,6 +308,7 @@ class GestureManager: ObservableObject {
 struct ContentView: View {
     @ObservedObject var gestureManager: GestureManager
     @ObservedObject var launchAtLoginManager: LaunchAtLoginManager
+    @ObservedObject var mouseScrollManager: MouseScrollManager
     
     @AppStorage("enableMiddleClick") var enableMiddleClick = true
     @AppStorage("enableEsc") var enableEsc = true
@@ -390,6 +391,32 @@ struct ContentView: View {
                 }
             }
             .toggleStyle(.switch)
+
+            Section {
+                Toggle(isOn: $mouseScrollManager.isEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("mouse_classic_scroll_title")
+                        Text("mouse_classic_scroll_desc")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch)
+
+                if mouseScrollManager.shouldShowNaturalScrollingGuidance {
+                    HStack(alignment: .center, spacing: 12) {
+                        Text("mouse_natural_scroll_off_notice")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        Button("mouse_open_system_settings") {
+                            mouseScrollManager.openScrollDirectionSettings()
+                        }
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
@@ -397,8 +424,9 @@ struct ContentView: View {
         .fixedSize(horizontal: false, vertical: true)
         .navigationTitle("app_name")
         .onAppear {
-            gestureManager.refreshPermissionAndStartIfNeeded()
+            let hasPermission = gestureManager.refreshPermissionAndStartIfNeeded()
             launchAtLoginManager.refreshStatus()
+            mouseScrollManager.refreshState(hasPermission: hasPermission)
         }
     }
 }

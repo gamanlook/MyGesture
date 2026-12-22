@@ -135,6 +135,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // 由 AppDelegate 統一持有核心管理器，確保不開視窗也能於背景運作
     let gestureManager = GestureManager()
     let launchAtLoginManager = LaunchAtLoginManager()
+    let mouseScrollManager = MouseScrollManager()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 1. 先檢查本次是否為系統登入自動啟動（包含 LaunchAgent 參數與手動登入項目 Apple Event）
@@ -143,8 +144,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 2. 首次安裝或自舊版升級時預設啟用開機自啟，之後維持使用者最後設定
         launchAtLoginManager.registerDefaultIfFirstLaunch()
 
-        // 3. 背景立即檢查輔助使用權限並啟動手勢監聽，不依賴設定視窗開啟
+        // 3. 背景立即檢查輔助使用權限並啟動手勢監聽與滑鼠滾輪管理，不依賴設定視窗開啟
         let hasPermission = gestureManager.refreshPermissionAndStartIfNeeded()
+        mouseScrollManager.refreshState(hasPermission: hasPermission)
 
         // 若為系統登入自動啟動且已具備權限，補做一次冷開機觸控板連線穩定檢查
         if isLaunchedAtLogin && hasPermission {
@@ -159,9 +161,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        // 每次回到 App（例如剛從系統設定授權完回來）統一同步權限與登入項目狀態
-        gestureManager.refreshPermissionAndStartIfNeeded()
+        // 每次回到 App（例如剛從系統設定授權或調整自然捲動回來）統一同步所有核心狀態
+        let hasPermission = gestureManager.refreshPermissionAndStartIfNeeded()
         launchAtLoginManager.refreshStatus()
+        mouseScrollManager.refreshState(hasPermission: hasPermission)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -196,7 +199,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let hostingController = NSHostingController(
                 rootView: ContentView(
                     gestureManager: gestureManager,
-                    launchAtLoginManager: launchAtLoginManager
+                    launchAtLoginManager: launchAtLoginManager,
+                    mouseScrollManager: mouseScrollManager
                 )
             )
             // 讓視窗自動依據 SwiftUI 內容的實際尺寸伸縮（類似 Figma 的垂直 Hug）
